@@ -204,6 +204,85 @@ class StaffDashboardController extends Controller
             ->with('success', 'Riwayat chat berhasil dihapus.');
     }
 
+    public function trash()
+    {
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
+
+        $deletedReports = Report::onlyTrashed()
+            ->withCount([
+                'messages as deleted_messages_count' => function ($query) {
+                    $query->onlyTrashed();
+                },
+            ])
+            ->orderByDesc('deleted_at')
+            ->get();
+
+        $deletedChats = Report::query()
+            ->whereHas('messages', function ($query) {
+                $query->onlyTrashed();
+            })
+            ->withCount([
+                'messages as deleted_messages_count' => function ($query) {
+                    $query->onlyTrashed();
+                },
+            ])
+            ->orderByDesc('created_at')
+            ->get();
+
+        return view('staff.trash', compact(
+            'deletedReports',
+            'deletedChats'
+        ));
+    }
+
+    public function restore($report)
+    {
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
+
+        $reportData = Report::onlyTrashed()->find($report);
+
+        if (!$reportData) {
+            return back()->with('error', 'Laporan tidak ditemukan di Sampah.');
+        }
+
+        DB::transaction(function () use ($reportData) {
+            $reportData->restore();
+
+            $reportData->messages()
+                ->withTrashed()
+                ->restore();
+        });
+
+        return back()->with('success', 'Laporan dan riwayat chat berhasil dipulihkan.');
+    }
+
+    public function restoreChat($report)
+    {
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
+
+        $reportData = Report::find($report);
+
+        if (!$reportData) {
+            return back()->with('error', 'Laporan tidak ditemukan.');
+        }
+
+        $restored = Message::onlyTrashed()
+            ->where('report_id', $reportData->id)
+            ->restore();
+
+        if (!$restored) {
+            return back()->with('error', 'Tidak ada riwayat chat yang perlu dipulihkan.');
+        }
+
+        return back()->with('success', 'Riwayat chat berhasil dipulihkan.');
+    }
+
     public function chat()
     {
         if (!session('staff_id')) {

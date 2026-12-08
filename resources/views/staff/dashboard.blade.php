@@ -1802,6 +1802,11 @@
                     <i class="bi bi-chat-left-text"></i>
                     <span>Chat Pelapor</span>
                 </a>
+
+                <a href="{{ route('staff.trash') }}" class="nav-link">
+                    <i class="bi bi-trash"></i>
+                    <span>Sampah</span>
+                </a>
             </nav>
 
             <div class="sidebar-bottom">

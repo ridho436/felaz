@@ -53,6 +53,15 @@ Route::middleware('staff.auth')->group(function () {
     Route::get('/admin/dashboard', [StaffDashboardController::class, 'index'])
         ->name('staff.dashboard');
 
+    Route::get('/admin/sampah', [StaffDashboardController::class, 'trash'])
+    ->name('staff.trash');
+
+    Route::post('/admin/sampah/laporan/{report}/restore', [StaffDashboardController::class, 'restore'])
+        ->name('staff.reports.restore');
+
+    Route::post('/admin/sampah/chat/{report}/restore', [StaffDashboardController::class, 'restoreChat'])
+        ->name('staff.chat.restore');
+
     Route::put('/admin/laporan/{report}/status', [StaffDashboardController::class, 'updateStatus'])
         ->name('staff.reports.update');
 

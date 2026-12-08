@@ -96,7 +96,6 @@
             outline-offset: 3px;
         }
 
-        /* SIDEBAR */
         .sidebar {
             position: fixed;
             inset: 0 auto 0 0;
@@ -255,7 +254,29 @@
             font-size: 11px;
         }
 
-        /* MAIN */
+        .logout-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            color: var(--muted);
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            font-size: 17px;
+            cursor: pointer;
+            transition: .2s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--surface-hover);
+            color: var(--red);
+            transform: translateY(-2px);
+        }
+
         .main {
             min-height: 100vh;
             margin-left: 250px;
@@ -423,7 +444,6 @@
             white-space: nowrap;
         }
 
-        /* FILTER */
         .report-filter {
             display: flex;
             align-items: center;
@@ -509,7 +529,6 @@
             transform: rotate(-25deg);
         }
 
-        /* PAGINATION */
         .report-pagination {
             display: flex;
             justify-content: flex-end;
@@ -555,7 +574,6 @@
             pointer-events: none;
         }
 
-        /* REPORT LIST */
         .report-list {
             display: grid;
         }
@@ -724,7 +742,6 @@
             transform: translateY(-2px);
         }
 
-        /* EMPTY STATE */
         .empty {
             padding: 65px 20px;
             text-align: center;
@@ -779,7 +796,6 @@
             box-shadow: 0 5px 14px rgba(190, 45, 45, .18);
         }
 
-        /* FOOTER */
         .panel-footer {
             display: flex;
             align-items: center;
@@ -809,7 +825,6 @@
             font-size: 11px;
         }
 
-        /* MOBILE */
         .menu-toggle {
             display: none;
             place-items: center;
@@ -826,17 +841,16 @@
             display: none;
         }
 
-        /* DELETE POPUP */
         .popup-overlay {
             position: fixed;
             inset: 0;
-            z-index: 9999;
+            z-index: 99999;
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
             background: rgba(20, 15, 16, .55);
-            backdrop-filter: blur(4px);
+            backdrop-filter: blur(5px);
             visibility: hidden;
             opacity: 0;
             pointer-events: none;
@@ -946,7 +960,6 @@
             font-weight: 700;
         }
 
-        /* PAGE ANIMATIONS */
         @keyframes fadeInDown {
             from {
                 opacity: 0;
@@ -1053,7 +1066,6 @@
             animation: fadeIn .8s ease both;
         }
 
-        /* RESPONSIVE */
         @media (max-width: 1200px) {
             .sidebar {
                 width: 225px;
@@ -1195,7 +1207,6 @@
             }
         }
 
-        /* REDUCE MOTION */
         @media (prefers-reduced-motion: reduce) {
 
             *,
@@ -1217,14 +1228,12 @@
     <aside class="sidebar" id="sidebar">
 
         <a href="{{ route('staff.dashboard') }}" class="brand">
-
             <img src="{{ asset('assets/logo-mpk.png') }}" alt="Logo MPK">
 
             <div>
                 <div class="brand-name">Fe<span>laz</span></div>
                 <div class="brand-subtitle">Panel Petugas MPK</div>
             </div>
-
         </a>
 
         <div class="nav-label">Menu Utama</div>
@@ -1246,15 +1255,18 @@
                 <span>Chat Pelapor</span>
             </a>
 
+            <a href="{{ route('staff.trash') }}" class="nav-link">
+                <i class="bi bi-trash"></i>
+                <span>Sampah</span>
+            </a>
+
         </nav>
 
         <div class="sidebar-bottom">
 
             <div class="safety-note">
                 <i class="bi bi-shield-check"></i>
-
                 <h4>Jaga Kerahasiaan</h4>
-
                 <p>
                     Gunakan informasi laporan hanya untuk pendampingan
                     dan tindak lanjut yang diperlukan.
@@ -1272,6 +1284,15 @@
                     <span>Petugas MPK</span>
                 </div>
 
+                <button type="button" class="logout-btn" onclick="bukaPopupLogout()" aria-label="Logout"
+                    title="Logout">
+                    <i class="bi bi-box-arrow-right"></i>
+                </button>
+
+                <form id="formLogout" action="{{ route('staff.logout') }}" method="POST" style="display:none;">
+                    @csrf
+                </form>
+
             </div>
 
         </div>
@@ -1285,9 +1306,7 @@
             <div class="topbar-left">
 
                 <button class="menu-toggle" id="menuToggle" type="button" aria-label="Buka menu" aria-expanded="false">
-
                     <i class="bi bi-list"></i>
-
                 </button>
 
                 <div class="breadcrumb">
@@ -1300,10 +1319,8 @@
             <div class="topbar-right">
 
                 <button class="theme-toggle" id="themeToggle" type="button" aria-label="Ganti tema" title="Ganti tema">
-
                     <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
                     <span id="themeLabel">Mode Gelap</span>
-
                 </button>
 
                 <span class="online-dot"></span>
@@ -1318,27 +1335,22 @@
             @if (session('success'))
                 <div class="alert d-flex align-items-center gap-2 rounded-3 border-0 mb-4" role="alert"
                     style="background:var(--red-light); color:var(--text);">
-
                     <i class="bi bi-check-circle-fill" style="color:var(--red);"></i>
                     <span>{{ session('success') }}</span>
-
                 </div>
             @endif
 
             @if (session('error'))
                 <div class="alert d-flex align-items-center gap-2 rounded-3 border-0 mb-4" role="alert"
                     style="background:var(--red-light); color:var(--text);">
-
                     <i class="bi bi-exclamation-circle-fill" style="color:var(--red);"></i>
                     <span>{{ session('error') }}</span>
-
                 </div>
             @endif
 
             <section class="page-heading">
 
                 <div>
-
                     <div class="eyebrow">
                         <i class="bi bi-chat-dots"></i>
                         Komunikasi Aman
@@ -1350,7 +1362,6 @@
                         Pilih laporan untuk membuka percakapan pribadi
                         dengan pelapor secara aman.
                     </p>
-
                 </div>
 
             </section>
@@ -1481,9 +1492,7 @@
                                         @if ($report->unread_count > 0)
                                             <span class="unread-badge"
                                                 title="{{ $report->unread_count }} pesan belum dibaca">
-
                                                 {{ $report->unread_count }}
-
                                             </span>
                                         @endif
 
@@ -1495,10 +1504,8 @@
 
                                     <a href="{{ route('staff.chat.conversation', $report->id) }}"
                                         class="chat-button">
-
                                         <i class="bi bi-chat-dots"></i>
                                         Buka Chat
-
                                     </a>
 
                                     <form action="{{ route('staff.chat.destroy', $report->id) }}" method="POST"
@@ -1509,9 +1516,7 @@
 
                                         <button type="button" class="chat-delete-btn" title="Hapus riwayat chat"
                                             onclick="bukaPopupHapus(this)">
-
                                             <i class="bi bi-trash3"></i>
-
                                         </button>
 
                                     </form>
@@ -1556,7 +1561,35 @@
 
     </main>
 
-    <!-- POPUP HAPUS -->
+    <div id="popupLogout" class="popup-overlay" aria-hidden="true">
+
+        <div class="popup-box" role="dialog" aria-modal="true" aria-labelledby="popupLogoutTitle">
+
+            <div class="popup-icon">
+                <i class="bi bi-box-arrow-right"></i>
+            </div>
+
+            <h3 id="popupLogoutTitle">Keluar dari Felaz?</h3>
+
+            <p>
+                Apakah Anda yakin ingin keluar dari dashboard petugas?
+            </p>
+
+            <div class="popup-actions">
+
+                <button type="button" class="btn-batal" onclick="tutupPopupLogout()">
+                    Batal
+                </button>
+
+                <button type="button" class="btn-konfirmasi" onclick="konfirmasiLogout()">
+                    Ya, Logout
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
 
     <div id="popupHapus" class="popup-overlay" aria-hidden="true">
 
@@ -1592,14 +1625,11 @@
     </div>
 
     <script>
-        /* THEME */
-
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
         const themeLabel = document.getElementById('themeLabel');
 
         function applyTheme(isDark) {
-
             document.documentElement.classList.toggle('dark-mode', isDark);
 
             themeIcon.className = isDark ?
@@ -1625,7 +1655,6 @@
         applyTheme(isDark);
 
         themeToggle.addEventListener('click', () => {
-
             isDark = !document.documentElement.classList.contains('dark-mode');
 
             applyTheme(isDark);
@@ -1633,81 +1662,75 @@
             try {
                 localStorage.setItem('tensafe-theme', isDark ? 'dark' : 'light');
             } catch (e) {}
-
         });
-
-
-        /* SIDEBAR */
 
         const sidebar = document.getElementById('sidebar');
         const overlay = document.getElementById('sidebarOverlay');
         const menuToggle = document.getElementById('menuToggle');
 
         function closeSidebar() {
-
             sidebar.classList.remove('open');
             overlay.classList.remove('show');
-
             menuToggle.setAttribute('aria-expanded', 'false');
-
         }
 
         menuToggle.addEventListener('click', () => {
-
             const isOpen = sidebar.classList.toggle('open');
 
             overlay.classList.toggle('show', isOpen);
-
             menuToggle.setAttribute('aria-expanded', String(isOpen));
-
         });
 
         overlay.addEventListener('click', closeSidebar);
 
         document.querySelectorAll('.sidebar .nav-link').forEach(link => {
-
             link.addEventListener('click', () => {
-
                 if (window.innerWidth <= 850) {
                     closeSidebar();
                 }
-
             });
-
         });
 
         window.addEventListener('resize', () => {
-
             if (window.innerWidth > 850) {
                 closeSidebar();
             }
-
         });
-
-
-        /* SYNC THEME */
 
         window.addEventListener('storage', event => {
-
             if (event.key === 'tensafe-theme') {
-
                 isDark = event.newValue === 'dark';
-
                 applyTheme(isDark);
-
             }
-
         });
 
+        const popupLogout = document.getElementById('popupLogout');
 
-        /* DELETE POPUP */
+        function bukaPopupLogout() {
+            popupLogout.classList.add('aktif');
+            popupLogout.setAttribute('aria-hidden', 'false');
+        }
+
+        function tutupPopupLogout() {
+            popupLogout.classList.remove('aktif');
+            popupLogout.setAttribute('aria-hidden', 'true');
+        }
+
+        function konfirmasiLogout() {
+            document.getElementById('formLogout').submit();
+        }
+
+        popupLogout.addEventListener('click', function(event) {
+            if (event.target === this) {
+                tutupPopupLogout();
+            }
+        });
 
         let formHapusAktif = null;
 
         const popupHapus = document.getElementById('popupHapus');
 
         function bukaPopupHapus(button) {
-
             formHapusAktif = button.closest('.form-hapus');
 
             if (!formHapusAktif) return;
@@ -1716,43 +1739,37 @@
                 formHapusAktif.dataset.code;
 
             popupHapus.classList.add('aktif');
-
             popupHapus.setAttribute('aria-hidden', 'false');
-
         }
 
         function tutupPopupHapus() {
-
             popupHapus.classList.remove('aktif');
-
             popupHapus.setAttribute('aria-hidden', 'true');
-
             formHapusAktif = null;
-
         }
 
         function konfirmasiHapus() {
-
             if (formHapusAktif) {
                 formHapusAktif.submit();
             }
-
         }
 
         popupHapus.addEventListener('click', function(event) {
-
             if (event.target === this) {
                 tutupPopupHapus();
             }
-
         });
 
         document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                if (popupLogout.classList.contains('aktif')) {
+                    tutupPopupLogout();
+                }
 
-            if (event.key === 'Escape' && popupHapus.classList.contains('aktif')) {
-                tutupPopupHapus();
+                if (popupHapus.classList.contains('aktif')) {
+                    tutupPopupHapus();
+                }
             }
-
         });
     </script>
 
