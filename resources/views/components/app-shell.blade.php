@@ -13,6 +13,8 @@
     <meta name="theme-color" content="#c93a55">
     <meta name="description" content="{{ $description }}">
 
+    <link rel="icon" type="image/png" href="{{ asset('assets/logo-mpk.png') }}">
+
     <title>{{ $title }}</title>
 
     @vite(['resources/css/app.css', 'resources/js/echo.js'])
