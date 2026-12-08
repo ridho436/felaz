@@ -140,7 +140,7 @@ class StaffDashboardController extends Controller
         return back()->with('success', 'Akses chat berhasil diperpanjang selama 7 hari.');
     }
 
-   public function revokeAccess($report)
+    public function revokeAccess($report)
     {
         if (!session('staff_id')) {
             return redirect()->route('staff.login');
@@ -159,7 +159,7 @@ class StaffDashboardController extends Controller
         return back()->with('success', 'Akses chat berhasil ditutup.');
     }
 
-   public function destroy($report)
+    public function destroy($report)
     {
         if (!session('staff_id')) {
             return redirect()->route('staff.login');
@@ -173,14 +173,17 @@ class StaffDashboardController extends Controller
                 ->with('error', 'Laporan tidak ditemukan.');
         }
 
-        $reportData->delete();
+        DB::transaction(function () use ($reportData) {
+            $reportData->messages()->delete();
+            $reportData->delete();
+        });
 
         return redirect()
             ->route('staff.dashboard')
             ->with('success', 'Laporan berhasil dihapus.');
     }
 
-   public function destroyChat($report)
+    public function destroyChat($report)
     {
         if (!session('staff_id')) {
             return redirect()->route('staff.login');
@@ -255,7 +258,7 @@ class StaffDashboardController extends Controller
         ));
     }
 
-   public function conversation($report)
+    public function conversation($report)
     {
         if (!session('staff_id')) {
             return redirect()->route('staff.login');
@@ -305,7 +308,7 @@ class StaffDashboardController extends Controller
         );
     }
 
-   public function send(Request $request, $report)
+    public function send(Request $request, $report)
     {
         if (!session('staff_id')) {
             return redirect()->route('staff.login');

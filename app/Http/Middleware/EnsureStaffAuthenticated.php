@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Staff;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -10,7 +11,16 @@ class EnsureStaffAuthenticated
 {
     public function handle(Request $request, Closure $next): Response
     {
-        if (! $request->session()->has('staff_id')) {
+        $staffId = $request->session()->get('staff_id');
+
+        $staff = $staffId ? Staff::find($staffId) : null;
+
+        if (! $staff) {
+            $request->session()->forget([
+                'staff_id',
+                'staff_username',
+            ]);
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'message' => 'Unauthenticated.',

@@ -3,10 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Report extends Model
 {
+    use SoftDeletes;
+
     protected $table = 'reports';
 
     public $timestamps = false;
@@ -27,6 +30,7 @@ class Report extends Model
             'created_at' => 'datetime',
             'access_expires_at' => 'datetime',
             'access_revoked_at' => 'datetime',
+            'deleted_at' => 'datetime',
         ];
     }
 
