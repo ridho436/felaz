@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use App\Models\Staff;
 
 class StaffAuthController extends Controller
 {
@@ -24,9 +24,7 @@ class StaffAuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        $staff = DB::table('staff')
-            ->where('username', $data['username'])
-            ->first();
+        $staff = Staff::where('username', $data['username'])->first();
 
         if (! $staff || ! Hash::check($data['password'], $staff->password_hash)) {
             return back()

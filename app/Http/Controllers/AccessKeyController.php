@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Models\Report;
 
 class AccessKeyController extends Controller
 {
@@ -32,7 +32,7 @@ class AccessKeyController extends Controller
 
         $accessKey = Str::of($validated['access_key'])->trim()->upper()->toString();
 
-        $report = DB::table('reports')
+        $report = Report::query()
             ->where('report_code', $accessKey)
             ->first([
                 'id',

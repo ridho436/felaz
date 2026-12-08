@@ -4,32 +4,36 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Carbon;
+use App\Events\MessageSent;
+use App\Models\Report;
+use App\Models\Message;
 
 class StaffDashboardController extends Controller
 {
     public function index()
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
-        $total = DB::table('reports')->count();
-        $totalChat = DB::table('messages')->distinct()->count('report_id');
-        $baru = DB::table('reports')->where('status', 'baru')->count();
-        $ditinjau = DB::table('reports')->where('status', 'ditinjau')->count();
-        $ditindaklanjuti = DB::table('reports')->where('status', 'ditindaklanjuti')->count();
-        $selesai = DB::table('reports')->where('status', 'selesai')->count();
+        $total = Report::count();
+        $totalChat = Message::distinct()->count('report_id');
+        $baru = Report::where('status', 'baru')->count();
+        $ditinjau = Report::where('status', 'ditinjau')->count();
+        $ditindaklanjuti = Report::where('status', 'ditindaklanjuti')->count();
+        $selesai = Report::where('status', 'selesai')->count();
 
         $search = request('search');
         $status = request('status');
         $sort = request('sort', 'terbaru');
         $perPage = (int) request('per_page', 10);
 
-        if (! in_array($perPage, [10, 25, 50])) {
+        if (!in_array($perPage, [10, 25, 50])) {
             $perPage = 10;
         }
 
-        $query = DB::table('reports');
+        $query = Report::query();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -77,13 +81,13 @@ class StaffDashboardController extends Controller
 
     public function updateStatus(Request $request, $report)
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
-        $exists = DB::table('reports')->where('id', $report)->exists();
+        $reportData = Report::find($report);
 
-        if (! $exists) {
+        if (!$reportData) {
             abort(404, 'Laporan tidak ditemukan.');
         }
 
@@ -91,26 +95,24 @@ class StaffDashboardController extends Controller
             'status' => 'required|in:baru,ditinjau,ditindaklanjuti,selesai',
         ]);
 
-        DB::table('reports')
-            ->where('id', $report)
-            ->update([
-                'status' => $validated['status'],
-            ]);
+        $reportData->update([
+            'status' => $validated['status'],
+        ]);
 
         return redirect()
             ->route('staff.dashboard')
             ->with('success', 'Status laporan berhasil diperbarui.');
     }
 
-       public function extendAccess($report)
+    public function extendAccess($report)
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
-        $reportData = DB::table('reports')->where('id', $report)->first();
+        $reportData = Report::find($report);
 
-        if (! $reportData) {
+        if (!$reportData) {
             abort(404, 'Laporan tidak ditemukan.');
         }
 
@@ -121,78 +123,78 @@ class StaffDashboardController extends Controller
         $now = now();
 
         if (
-            ! $reportData->access_revoked_at &&
+            !$reportData->access_revoked_at &&
             $reportData->access_expires_at &&
-            \Illuminate\Support\Carbon::parse($reportData->access_expires_at)->greaterThan($now)
+            $reportData->access_expires_at->greaterThan($now)
         ) {
-            $newExpiry = \Illuminate\Support\Carbon::parse($reportData->access_expires_at)->addDays(7);
+            $newExpiry = $reportData->access_expires_at->copy()->addDays(7);
         } else {
             $newExpiry = $now->copy()->addDays(7);
         }
 
-        DB::table('reports')
-            ->where('id', $report)
-            ->update([
-                'access_expires_at' => $newExpiry,
-                'access_revoked_at' => null,
-            ]);
+        $reportData->update([
+            'access_expires_at' => $newExpiry,
+            'access_revoked_at' => null,
+        ]);
 
         return back()->with('success', 'Akses chat berhasil diperpanjang selama 7 hari.');
     }
 
-    public function revokeAccess($report)
+   public function revokeAccess($report)
     {
-        $exists = DB::table('reports')->where('id', $report)->exists();
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
 
-        if (! $exists) {
+        $reportData = Report::find($report);
+
+        if (!$reportData) {
             abort(404, 'Laporan tidak ditemukan.');
         }
 
-        DB::table('reports')
-            ->where('id', $report)
-            ->update([
-                'access_revoked_at' => now(),
-            ]);
+        $reportData->update([
+            'access_revoked_at' => now(),
+        ]);
 
         return back()->with('success', 'Akses chat berhasil ditutup.');
     }
 
-    public function destroy($report)
+   public function destroy($report)
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
-        $exists = DB::table('reports')->where('id', $report)->exists();
+        $reportData = Report::find($report);
 
-        if (! $exists) {
+        if (!$reportData) {
             return redirect()
                 ->route('staff.dashboard')
                 ->with('error', 'Laporan tidak ditemukan.');
         }
 
-        DB::table('reports')->where('id', $report)->delete();
+        $reportData->delete();
 
         return redirect()
             ->route('staff.dashboard')
             ->with('success', 'Laporan berhasil dihapus.');
     }
 
-    public function destroyChat($report)
+   public function destroyChat($report)
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
-        $exists = DB::table('reports')->where('id', $report)->exists();
+        $reportData = Report::find($report);
 
-        if (! $exists) {
+        if (!$reportData) {
             return redirect()
                 ->route('staff.chat')
                 ->with('error', 'Laporan tidak ditemukan.');
         }
 
-        DB::table('messages')->where('report_id', $report)->delete();
+        $reportData->messages()->delete();
 
         return redirect()
             ->route('staff.chat')
@@ -201,7 +203,7 @@ class StaffDashboardController extends Controller
 
     public function chat()
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
@@ -209,43 +211,37 @@ class StaffDashboardController extends Controller
         $sort = request('sort', 'terbaru');
         $perPage = (int) request('per_page', 10);
 
-        if (! in_array($perPage, [10, 25, 50])) {
+        if (!in_array($perPage, [10, 25, 50])) {
             $perPage = 10;
         }
 
-        $query = DB::table('reports')
-            ->select('reports.*')
-            ->selectSub(function ($query) {
-                $query->from('messages')
-                    ->selectRaw('COUNT(*)')
-                    ->whereColumn('messages.report_id', 'reports.id')
-                    ->where('messages.sender', 'pelapor')
-                    ->whereNull('messages.read_at');
-            }, 'unread_count')
-            ->whereExists(function ($query) {
-                $query->select(DB::raw(1))
-                    ->from('messages')
-                    ->whereColumn('messages.report_id', 'reports.id');
-            });
+        $query = Report::query()
+            ->withCount([
+                'messages as unread_count' => function ($query) {
+                    $query->where('sender', 'pelapor')
+                        ->whereNull('read_at');
+                },
+            ])
+            ->whereHas('messages');
 
         $totalChat = (clone $query)->count();
 
         if ($search) {
             $query->where(function ($q) use ($search) {
-                $q->where('reports.report_code', 'like', "%{$search}%")
-                    ->orWhere('reports.category', 'like', "%{$search}%")
-                    ->orWhere('reports.description', 'like', "%{$search}%");
+                $q->where('report_code', 'like', "%{$search}%")
+                    ->orWhere('category', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 
         if ($sort === 'terlama') {
-            $query->orderBy('reports.created_at', 'asc');
+            $query->orderBy('created_at', 'asc');
         } elseif ($sort === 'kode_az') {
-            $query->orderBy('reports.report_code', 'asc');
+            $query->orderBy('report_code', 'asc');
         } elseif ($sort === 'kode_za') {
-            $query->orderBy('reports.report_code', 'desc');
+            $query->orderBy('report_code', 'desc');
         } else {
-            $query->orderBy('reports.created_at', 'desc');
+            $query->orderBy('created_at', 'desc');
         }
 
         $reports = $query->paginate($perPage)->withQueryString();
@@ -259,28 +255,26 @@ class StaffDashboardController extends Controller
         ));
     }
 
-    public function conversation($report)
+   public function conversation($report)
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
-        $reportData = DB::table('reports')->where('id', $report)->first();
+        $reportData = Report::find($report);
 
-        if (! $reportData) {
+        if (!$reportData) {
             abort(404, 'Laporan tidak ditemukan.');
         }
 
-        DB::table('messages')
-            ->where('report_id', $report)
+        $reportData->messages()
             ->where('sender', 'pelapor')
             ->whereNull('read_at')
             ->update([
                 'read_at' => now(),
             ]);
 
-        $messages = DB::table('messages')
-            ->where('report_id', $report)
+        $messages = $reportData->messages()
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
@@ -293,34 +287,33 @@ class StaffDashboardController extends Controller
 
     public function messages($report)
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return response()->json(['message' => 'Tidak memiliki akses.'], 401);
         }
 
-        $exists = DB::table('reports')->where('id', $report)->exists();
+        $reportData = Report::find($report);
 
-        if (! $exists) {
+        if (!$reportData) {
             return response()->json(['message' => 'Laporan tidak ditemukan.'], 404);
         }
 
         return response()->json(
-            DB::table('messages')
-                ->where('report_id', $report)
+            $reportData->messages()
                 ->orderBy('created_at')
                 ->orderBy('id')
                 ->get(['id', 'sender', 'message', 'created_at'])
         );
     }
 
-    public function send(Request $request, $report)
+   public function send(Request $request, $report)
     {
-        if (! session('staff_id')) {
+        if (!session('staff_id')) {
             return redirect()->route('staff.login');
         }
 
-        $exists = DB::table('reports')->where('id', $report)->exists();
+        $reportData = Report::find($report);
 
-        if (! $exists) {
+        if (!$reportData) {
             abort(404, 'Laporan tidak ditemukan.');
         }
 
@@ -328,12 +321,17 @@ class StaffDashboardController extends Controller
             'message' => 'required|string|max:2000',
         ]);
 
-        DB::table('messages')->insert([
-            'report_id' => $report,
+        $message = $reportData->messages()->create([
             'sender' => 'petugas',
             'message' => $validated['message'],
-            'created_at' => now(),
         ]);
+
+        event(new MessageSent((int) $report, [
+            'id' => $message->id,
+            'sender' => $message->sender,
+            'message' => $message->message,
+            'created_at' => $message->created_at,
+        ]));
 
         return redirect()->route('staff.chat.conversation', $report);
     }

@@ -7,12 +7,15 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use App\Events\MessageSent;
+use App\Models\Report;
+use App\Models\Message;
 
 class ChatController extends Controller
 {
-    private function getActiveReport(int $reportId): ?object
+    private function getActiveReport(int $reportId): ?Report
     {
-        return DB::table('reports')
+        return Report::query()
             ->where('id', $reportId)
             ->whereNull('access_revoked_at')
             ->where('access_expires_at', '>', now())
@@ -41,8 +44,7 @@ class ChatController extends Controller
                 ]);
         }
 
-        $messages = DB::table('messages')
-            ->where('report_id', $reportId)
+        $messages = $report->messages()
             ->orderBy('created_at')
             ->orderBy('id')
             ->get();
@@ -91,7 +93,7 @@ class ChatController extends Controller
         ]);
 
         $saved = DB::transaction(function () use ($reportId, $validated) {
-            $activeReport = DB::table('reports')
+            $activeReport = Report::query()
                 ->where('id', $reportId)
                 ->whereNull('access_revoked_at')
                 ->where('access_expires_at', '>', now())
@@ -102,33 +104,36 @@ class ChatController extends Controller
                 return false;
             }
 
-            $isFirstMessage = !DB::table('messages')
-                ->where('report_id', $reportId)
+            $isFirstMessage = !$activeReport->messages()
                 ->where('sender', 'pelapor')
                 ->exists();
 
             $now = now();
 
-            DB::table('messages')->insert([
-                'report_id' => $reportId,
+            $messageIds = [];
+
+            $pelaporMessage = $activeReport->messages()->create([
                 'sender' => 'pelapor',
                 'message' => $validated['message'],
                 'created_at' => $now,
             ]);
 
+            $messageIds[] = $pelaporMessage->id;
+
             if ($isFirstMessage) {
-                DB::table('messages')->insert([
-                    'report_id' => $reportId,
+                $autoReply = $activeReport->messages()->create([
                     'sender' => 'petugas',
                     'message' => "Terima kasih telah berani menyampaikan laporan melalui Felaz.\n\nKami menghargai keberanian Anda untuk bercerita. Laporan dan pesan Anda akan ditinjau oleh petugas MPK.\n\nMohon tunggu sebentar. Admin akan membalas pesan Anda setelah melakukan pemeriksaan.",
                     'created_at' => $now,
                 ]);
+
+                $messageIds[] = $autoReply->id;
             }
 
-            return true;
+            return $messageIds;
         });
 
-        if (!$saved) {
+        if ($saved === false) {
             session()->forget('report_access_id');
 
             if ($request->expectsJson() || $request->ajax()) {
@@ -142,6 +147,20 @@ class ChatController extends Controller
                 ->withErrors([
                     'chat' => 'Masa berlaku Access Key telah berakhir atau akses telah ditutup.',
                 ]);
+        }
+
+        $messages = Message::query()
+            ->whereIn('id', $saved)
+            ->orderBy('id')
+            ->get(['id', 'sender', 'message', 'created_at']);
+
+        foreach ($messages as $message) {
+            event(new MessageSent($reportId, [
+                'id' => $message->id,
+                'sender' => $message->sender,
+                'message' => $message->message,
+                'created_at' => $message->created_at,
+            ]));
         }
 
         if ($request->expectsJson() || $request->ajax()) {
@@ -174,8 +193,7 @@ class ChatController extends Controller
             ], 403);
         }
 
-        $messages = DB::table('messages')
-            ->where('report_id', $reportId)
+        $messages = $report->messages()
             ->orderBy('created_at')
             ->orderBy('id')
             ->get(['id', 'sender', 'message', 'created_at']);

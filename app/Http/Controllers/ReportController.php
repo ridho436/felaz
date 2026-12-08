@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
+use App\Models\Report;
 
 class ReportController extends Controller
 {
@@ -37,14 +37,12 @@ class ReportController extends Controller
         ]);
 
         do {
-            $code = 'TS-'.Str::upper(Str::random(10));
+            $code = 'TS-' . Str::upper(Str::random(10));
         } while (
-            DB::table('reports')
-                ->where('report_code', $code)
-                ->exists()
+            Report::where('report_code', $code)->exists()
         );
 
-        DB::table('reports')->insert([
+        Report::create([
             'report_code' => $code,
             'category' => $validated['category'],
             'description' => $validated['description'],

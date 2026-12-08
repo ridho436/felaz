@@ -898,6 +898,7 @@
         const messageInput = document.getElementById('messageInput');
         const sendButton = document.getElementById('sendButton');
         const ajaxError = document.getElementById('ajaxError');
+        const reportId = @json($report->id);
 
         let lastMessageId = 0;
         let lastDisplayedDate = null;
@@ -1146,6 +1147,13 @@
                     localStorage.getItem('tensafe-theme') || 'light';
             } catch (e) {}
         });
+
+        if (window.Echo) {
+            window.Echo.private(`chat.${reportId}`)
+                .listen('.message.sent', () => {
+                    loadMessages();
+                });
+        }
 
         loadMessages(true);
 

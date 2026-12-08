@@ -788,6 +788,7 @@
         const sendButton = document.getElementById('sendButton');
         const messagesEndpoint = @json(route('chat.messages'));
         const accessKeyUrl = @json(route('access-key.index'));
+        const reportId = @json($report->id);
 
         const exitPopup = document.getElementById('exitChatPopup');
         const openExitPopupButton = document.getElementById('openExitPopup');
@@ -1039,6 +1040,13 @@
                 sendButton.disabled = true;
                 sendButton.setAttribute('aria-label', 'Mengirim pesan');
             });
+        }
+
+        if (window.Echo) {
+            window.Echo.private(`chat.${reportId}`)
+                .listen('.message.sent', () => {
+                    loadMessages();
+                });
         }
 
         setInterval(loadMessages, 3000);
