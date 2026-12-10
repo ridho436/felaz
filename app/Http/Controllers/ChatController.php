@@ -10,6 +10,7 @@ use Illuminate\View\View;
 use App\Events\MessageSent;
 use App\Models\Report;
 use App\Models\Message;
+use App\Services\PushNotificationService;
 
 class ChatController extends Controller
 {
@@ -162,6 +163,14 @@ class ChatController extends Controller
                 'created_at' => $message->created_at,
             ]));
         }
+
+        app(PushNotificationService::class)->sendToAdmin(
+            'Felaz — Pesan Baru',
+            'Ada pesan baru dari pelapor yang perlu ditinjau.',
+            [
+                'url' => '/admin/chat',
+            ]
+        );
 
         if ($request->expectsJson() || $request->ajax()) {
             return response()->json([

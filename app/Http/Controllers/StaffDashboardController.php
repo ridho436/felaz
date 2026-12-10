@@ -8,6 +8,7 @@ use Illuminate\Support\Carbon;
 use App\Events\MessageSent;
 use App\Models\Report;
 use App\Models\Message;
+use App\Services\PushNotificationService;
 
 class StaffDashboardController extends Controller
 {
@@ -536,6 +537,15 @@ class StaffDashboardController extends Controller
             'message' => $message->message,
             'created_at' => $message->created_at,
         ]));
+
+        app(PushNotificationService::class)->sendToReporter(
+            (int) $reportData->id,
+            'Felaz — Balasan Baru',
+            'Petugas MPK mengirimkan balasan pada laporan Anda.',
+            [
+                'url' => '/chat',
+            ]
+        );
 
         return redirect()->route('staff.chat.conversation', $report);
     }

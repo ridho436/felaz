@@ -123,6 +123,56 @@
             border-radius: 50%;
         }
 
+        .ts-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            flex-shrink: 0;
+        }
+
+        .ts-notification-button {
+            position: relative;
+            width: 36px;
+            height: 36px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            border: 1px solid #ffe4e6;
+            border-radius: 11px;
+            background: #fff1f2;
+            color: #be123c;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .ts-notification-button:hover {
+            background: #ffe4e6;
+        }
+
+        .ts-notification-button.is-active {
+            border-color: #dcfce7;
+            background: #f0fdf4;
+            color: #15803d;
+        }
+
+        .ts-notification-button.is-active::after {
+            content: "";
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 7px;
+            height: 7px;
+            border: 1.5px solid #ffffff;
+            border-radius: 50%;
+            background: #22c55e;
+        }
+
+        .ts-notification-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
         .ts-privacy {
             display: flex;
             align-items: flex-start;
@@ -617,10 +667,21 @@
                         Kode laporan: {{ $report->report_code }}
                     </p>
                 </div>
+                <div class="ts-header-actions">
+                    <button type="button" class="ts-notification-button" data-push-toggle="/push/subscribe/reporter"
+                        aria-label="Memeriksa status notifikasi" aria-pressed="false" title="Notifikasi">
+                        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+                            <path d="M10 21h4" />
+                        </svg>
+                    </button>
 
-                <div class="ts-online">
-                    <span class="ts-online-dot"></span>
-                    Online
+                    <div class="ts-online">
+                        <span class="ts-online-dot"></span>
+                        Online
+                    </div>
+
                 </div>
             </header>
 
@@ -730,8 +791,9 @@
                             maxlength="2000" required>{{ old('message') }}</textarea>
 
                         <button type="submit" class="ts-send-button" id="sendButton" aria-label="Kirim pesan">
-                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <svg width="19" height="19" viewBox="0 0 24 24" fill="none"
+                                stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                stroke-linejoin="round">
                                 <path d="m22 2-7 20-4-9-9-4Z" />
                                 <path d="M22 2 11 13" />
                             </svg>
@@ -1051,5 +1113,9 @@
 
         setInterval(loadMessages, 3000);
     </script>
+
+    @push('scripts')
+        <script src="{{ asset('js/push-notifications.js') }}"></script>
+    @endpush
 </x-app-shell>
 

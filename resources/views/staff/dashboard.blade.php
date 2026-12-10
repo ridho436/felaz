@@ -379,6 +379,63 @@
             transform: scale(.96);
         }
 
+        .notification-toggle {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 13px;
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .notification-toggle:hover {
+            background: #fee2e2;
+            border-color: #fca5a5;
+            transform: translateY(-2px);
+        }
+
+        .notification-toggle:active {
+            transform: scale(.96);
+        }
+
+        .notification-toggle i {
+            font-size: 16px;
+        }
+
+        .notification-toggle.is-active {
+            color: #15803d;
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .notification-toggle.is-active:hover {
+            background: #dcfce7;
+            border-color: #86efac;
+        }
+
+        .notification-toggle:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 768px) {
+            .notification-toggle {
+                gap: 6px;
+                padding: 9px;
+            }
+
+            .notification-toggle span {
+                display: none;
+            }
+        }
+
         .theme-toggle i {
             color: var(--red);
             font-size: 16px;
@@ -2089,9 +2146,16 @@
                         <span id="themeLabel">Mode Gelap</span>
                     </button>
 
+                    <button type="button" class="notification-toggle" data-push-toggle="/push/subscribe/admin"
+                        aria-label="Memeriksa status notifikasi" aria-pressed="false" title="Notifikasi">
+                        <i class="bi bi-bell"></i>
+                        <span>Memeriksa Notifikasi</span>
+                    </button>
+
                     <span class="online-dot"></span>
                     <span>Sistem aktif</span>
                 </div>
+
             </header>
 
             <div class="content">
@@ -2634,6 +2698,8 @@
             }, 5000);
         });
     </script>
+
+    <script src="{{ asset('js/push-notifications.js') }}"></script>
 </body>
 
 </html>

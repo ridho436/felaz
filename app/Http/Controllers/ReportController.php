@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Report;
+use App\Services\PushNotificationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
-use App\Models\Report;
+use Throwable;
 
 class ReportController extends Controller
 {
@@ -42,7 +44,7 @@ class ReportController extends Controller
             Report::where('report_code', $code)->exists()
         );
 
-        Report::create([
+        $report = Report::create([
             'report_code' => $code,
             'category' => $validated['category'],
             'description' => $validated['description'],
@@ -51,6 +53,18 @@ class ReportController extends Controller
             'access_expires_at' => now()->addDays(7),
             'access_revoked_at' => null,
         ]);
+
+        try {
+            app(PushNotificationService::class)->sendToAdmin(
+                'Felaz — Laporan Baru',
+                'Ada laporan baru yang perlu ditinjau.',
+                [
+                    'url' => '/admin/dashboard',
+                ]
+            );
+        } catch (Throwable $exception) {
+            report($exception);
+        }
 
         session(['report_code' => $code]);
 

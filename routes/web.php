@@ -5,6 +5,7 @@ use App\Http\Controllers\ChatController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StaffAuthController;
 use App\Http\Controllers\StaffDashboardController;
+use App\Http\Controllers\PushSubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [AccessKeyController::class, 'index'])
@@ -66,7 +67,7 @@ Route::middleware('staff.auth')->group(function () {
         ->name('staff.dashboard');
 
     Route::get('/admin/sampah', [StaffDashboardController::class, 'trash'])
-    ->name('staff.trash');
+        ->name('staff.trash');
 
     Route::post('/admin/sampah/laporan/{report}/restore', [StaffDashboardController::class, 'restore'])
         ->name('staff.reports.restore');
@@ -102,3 +103,15 @@ Route::middleware('staff.auth')->group(function () {
         ->middleware('throttle:10,1')
         ->name('staff.chat.send');
 });
+
+Route::get('/push/public-key', [PushSubscriptionController::class, 'publicKey'])
+    ->name('push.public-key');
+
+Route::post('/push/subscribe/admin', [PushSubscriptionController::class, 'subscribeAdmin'])
+    ->name('push.subscribe.admin');
+
+Route::post('/push/subscribe/reporter', [PushSubscriptionController::class, 'subscribeReporter'])
+    ->name('push.subscribe.reporter');
+
+Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'unsubscribe'])
+    ->name('push.unsubscribe');
