@@ -283,6 +283,128 @@ class StaffDashboardController extends Controller
         return back()->with('success', 'Riwayat chat berhasil dipulihkan.');
     }
 
+    public function bulkRestore(Request $request)
+    {
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
+
+        $validated = $request->validate([
+            'selected_ids' => 'required|array|min:1',
+            'selected_ids.*' => 'required|integer|distinct|exists:reports,id',
+        ]);
+
+        $reports = Report::onlyTrashed()
+            ->whereIn('id', $validated['selected_ids'])
+            ->get();
+
+        if ($reports->isEmpty()) {
+            return back()->with('error', 'Tidak ada laporan yang dapat dipulihkan.');
+        }
+
+        DB::transaction(function () use ($reports) {
+            foreach ($reports as $report) {
+                $report->restore();
+
+                $report->messages()
+                    ->withTrashed()
+                    ->restore();
+            }
+        });
+
+        return back()->with('success', $reports->count() . ' laporan berhasil dipulihkan.');
+    }
+
+    public function bulkForceDelete(Request $request)
+    {
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
+
+        $validated = $request->validate([
+            'selected_ids' => 'required|array|min:1',
+            'selected_ids.*' => 'required|integer|distinct|exists:reports,id',
+        ]);
+
+        $reports = Report::onlyTrashed()
+            ->whereIn('id', $validated['selected_ids'])
+            ->get();
+
+        if ($reports->isEmpty()) {
+            return back()->with('error', 'Tidak ada laporan yang dapat dihapus.');
+        }
+
+        $total = $reports->count();
+
+        DB::transaction(function () use ($reports) {
+            foreach ($reports as $report) {
+                $report->messages()
+                    ->withTrashed()
+                    ->forceDelete();
+
+                $report->forceDelete();
+            }
+        });
+
+        return back()->with('success', $total . ' laporan berhasil dihapus permanen.');
+    }
+
+    public function bulkRestoreChat(Request $request)
+    {
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
+
+        $validated = $request->validate([
+            'selected_ids' => 'required|array|min:1',
+            'selected_ids.*' => 'required|integer|distinct|exists:reports,id',
+        ]);
+
+        $reports = Report::whereIn('id', $validated['selected_ids'])
+            ->whereHas('messages', function ($query) {
+                $query->onlyTrashed();
+            })
+            ->get();
+
+        if ($reports->isEmpty()) {
+            return back()->with('error', 'Tidak ada riwayat chat yang dapat dipulihkan.');
+        }
+
+        $total = Message::onlyTrashed()
+            ->whereIn('report_id', $reports->pluck('id'))
+            ->restore();
+
+        return back()->with('success', $total . ' pesan berhasil dipulihkan.');
+    }
+
+    public function bulkForceDeleteChat(Request $request)
+    {
+        if (!session('staff_id')) {
+            return redirect()->route('staff.login');
+        }
+
+        $validated = $request->validate([
+            'selected_ids' => 'required|array|min:1',
+            'selected_ids.*' => 'required|integer|distinct|exists:reports,id',
+        ]);
+
+        $reports = Report::whereIn('id', $validated['selected_ids'])
+            ->whereHas('messages', function ($query) {
+                $query->onlyTrashed();
+            })
+            ->get();
+
+        if ($reports->isEmpty()) {
+            return back()->with('error', 'Tidak ada riwayat chat yang dapat dihapus.');
+        }
+
+        $total = Message::onlyTrashed()
+            ->whereIn('report_id', $reports->pluck('id'))
+            ->forceDelete();
+
+        return back()->with('success', $total . ' pesan berhasil dihapus permanen.');
+    }
+
     public function chat()
     {
         if (!session('staff_id')) {

@@ -7,7 +7,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <link rel="icon" type="image/png" href="{{ asset('assets/logo-mpk.png') }}">
-
     <title>Sampah | Felaz</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -130,11 +129,6 @@
             background: #fff;
             border: 1px solid #f1e5e3;
             border-radius: 12px;
-            transition: transform .3s ease;
-        }
-
-        .brand:hover img {
-            transform: rotate(-5deg) scale(1.06);
         }
 
         .brand-name {
@@ -175,22 +169,17 @@
             color: var(--heading-muted);
             border: 1px solid transparent;
             border-radius: 10px;
-            transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+            transition: .2s ease;
         }
 
         .nav-link i {
             font-size: 18px;
-            transition: transform .2s ease;
         }
 
         .nav-link:hover {
             color: var(--red);
             background: var(--surface-soft);
             transform: translateX(3px);
-        }
-
-        .nav-link:hover i {
-            transform: scale(1.1);
         }
 
         .nav-link.active {
@@ -209,12 +198,6 @@
             background: var(--surface-soft);
             border: 1px solid var(--border);
             border-radius: 12px;
-            transition: border-color .2s ease, transform .2s ease;
-        }
-
-        .safety-note:hover {
-            border-color: var(--red);
-            transform: translateY(-2px);
         }
 
         .safety-note>i {
@@ -253,11 +236,6 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             font-size: 17px;
-            transition: transform .2s ease;
-        }
-
-        .profile:hover .avatar {
-            transform: scale(1.06);
         }
 
         .profile-info {
@@ -287,26 +265,23 @@
             flex-shrink: 0;
             width: 36px;
             height: 36px;
-            padding: 0;
+            color: var(--muted);
+            background: transparent;
             border: none;
             border-radius: 8px;
-            background: transparent;
-            color: var(--muted);
             font-size: 17px;
-            cursor: pointer;
             transition: .2s ease;
         }
 
         .logout-btn:hover {
             background: var(--surface-hover);
             color: var(--red);
-            transform: translateY(-2px);
         }
 
         .main {
             min-height: 100vh;
             margin-left: 250px;
-            animation: pageEnter .65s cubic-bezier(.2, .7, .2, 1) both;
+            animation: pageEnter .5s ease both;
         }
 
         .topbar {
@@ -318,7 +293,6 @@
             padding: 15px 34px;
             background: var(--surface);
             border-bottom: 1px solid var(--border);
-            animation: topbarEnter .55s ease both;
         }
 
         .breadcrumb {
@@ -350,7 +324,6 @@
             background: #3dbb7d;
             border-radius: 50%;
             box-shadow: 0 0 0 4px #e8f8ef;
-            animation: onlinePulse 2s ease-in-out infinite;
         }
 
         .theme-toggle {
@@ -365,24 +338,18 @@
             border-radius: 10px;
             font-size: 12px;
             font-weight: 650;
-            transition: color .2s ease, background .2s ease, border-color .2s ease, transform .2s ease;
+            transition: .2s ease;
         }
 
         .theme-toggle:hover {
             color: var(--red);
             background: var(--surface-soft);
             border-color: var(--red);
-            transform: translateY(-2px);
         }
 
         .theme-toggle i {
             color: var(--red);
             font-size: 16px;
-            transition: transform .3s ease;
-        }
-
-        .theme-toggle:hover i {
-            transform: rotate(18deg);
         }
 
         .content {
@@ -393,12 +360,8 @@
         }
 
         .page-heading {
-            display: flex;
-            align-items: flex-start;
-            justify-content: space-between;
-            gap: 20px;
             margin-bottom: 28px;
-            animation: contentEnter .65s .08s ease both;
+            animation: pageEnter .6s .08s ease both;
         }
 
         .eyebrow {
@@ -411,10 +374,6 @@
             font-weight: 800;
             letter-spacing: 1.1px;
             text-transform: uppercase;
-        }
-
-        .eyebrow i {
-            font-size: 15px;
         }
 
         .page-heading h1 {
@@ -436,7 +395,7 @@
             border: 1px solid var(--border);
             border-radius: 15px;
             box-shadow: var(--shadow);
-            animation: panelEnter .7s .2s ease both;
+            animation: pageEnter .6s .15s ease both;
         }
 
         .panel-heading {
@@ -472,6 +431,84 @@
             font-size: 11px;
             font-weight: 700;
             white-space: nowrap;
+        }
+
+        .trash-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            padding: 15px 22px;
+            background: var(--surface-soft);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .trash-selection {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            color: var(--muted);
+            font-size: 12px;
+            font-weight: 650;
+            cursor: pointer;
+        }
+
+        .trash-selection input,
+        .row-checkbox {
+            width: 16px;
+            height: 16px;
+            accent-color: var(--red);
+            cursor: pointer;
+        }
+
+        .trash-actions {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .bulk-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 13px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 750;
+            transition: .2s ease;
+        }
+
+        .bulk-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .bulk-restore {
+            color: #247c4c;
+            background: #e6f7ec;
+        }
+
+        .bulk-delete {
+            color: #b52f40;
+            background: #fbeaec;
+        }
+
+        :root.dark-mode .bulk-restore {
+            color: #7ed6a0;
+            background: #23382c;
+        }
+
+        :root.dark-mode .bulk-delete {
+            color: #ff929b;
+            background: #382528;
+        }
+
+        .bulk-btn:not(:disabled):hover {
+            transform: translateY(-2px);
+            filter: brightness(.96);
         }
 
         .table-wrap {
@@ -513,6 +550,10 @@
             background: var(--table-hover);
         }
 
+        .row-checkbox-cell {
+            width: 48px;
+        }
+
         .report-code {
             display: flex;
             align-items: center;
@@ -541,40 +582,6 @@
             color: var(--muted);
         }
 
-        .action-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-            padding: 8px 11px;
-            color: #247c4c;
-            background: #e6f7ec;
-            border: 1px solid transparent;
-            border-radius: 8px;
-            font-size: 11px;
-            font-weight: 700;
-            transition: all .2s ease;
-        }
-
-        .action-btn:hover {
-            color: white;
-            background: #258454;
-            transform: translateY(-2px);
-        }
-
-        :root.dark-mode .action-btn {
-            color: #7ed6a0;
-            background: #23382c;
-        }
-
-        :root.dark-mode .action-btn:hover {
-            color: white;
-            background: #258454;
-        }
-
-        .action-btn:active {
-            transform: scale(.96);
-        }
-
         .empty {
             padding: 65px 20px;
             text-align: center;
@@ -591,7 +598,6 @@
             border: 1px solid var(--border);
             border-radius: 18px;
             font-size: 27px;
-            animation: emptyFloat 3s ease-in-out infinite;
         }
 
         .empty h3 {
@@ -664,7 +670,6 @@
 
         .popup-overlay.aktif {
             display: flex;
-            animation: overlayEnter .2s ease both;
         }
 
         .popup-box {
@@ -677,7 +682,6 @@
             border: 1px solid var(--border);
             border-radius: 18px;
             box-shadow: 0 20px 60px rgba(0, 0, 0, .2);
-            animation: popupMasuk .25s cubic-bezier(.2, .7, .2, 1);
         }
 
         .popup-icon {
@@ -731,12 +735,6 @@
             background: #bd3948;
         }
 
-        .btn-batal:hover,
-        .btn-konfirmasi:hover {
-            transform: translateY(-2px);
-            opacity: .9;
-        }
-
         .alert {
             color: var(--text);
             background: var(--red-light);
@@ -751,88 +749,6 @@
             to {
                 opacity: 1;
                 transform: translateY(0);
-            }
-        }
-
-        @keyframes topbarEnter {
-            from {
-                opacity: 0;
-                transform: translateY(-8px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes contentEnter {
-            from {
-                opacity: 0;
-                transform: translateY(12px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes panelEnter {
-            from {
-                opacity: 0;
-                transform: translateY(18px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes onlinePulse {
-
-            0%,
-            100% {
-                box-shadow: 0 0 0 4px rgba(61, 187, 125, .13);
-            }
-
-            50% {
-                box-shadow: 0 0 0 7px rgba(61, 187, 125, .04);
-            }
-        }
-
-        @keyframes emptyFloat {
-
-            0%,
-            100% {
-                transform: translateY(0);
-            }
-
-            50% {
-                transform: translateY(-5px);
-            }
-        }
-
-        @keyframes overlayEnter {
-            from {
-                opacity: 0;
-            }
-
-            to {
-                opacity: 1;
-            }
-        }
-
-        @keyframes popupMasuk {
-            from {
-                opacity: 0;
-                transform: translateY(12px) scale(.97);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
             }
         }
 
@@ -872,7 +788,6 @@
                 z-index: 15;
                 display: block;
                 background: rgba(40, 25, 28, .35);
-                animation: overlayEnter .2s ease both;
             }
 
             .main {
@@ -922,12 +837,6 @@
                 padding: 24px 15px;
             }
 
-            .page-heading {
-                flex-direction: column;
-                gap: 12px;
-                margin-bottom: 22px;
-            }
-
             .page-heading h1 {
                 font-size: 25px;
             }
@@ -943,6 +852,20 @@
             th,
             td {
                 padding: 14px 15px;
+            }
+
+            .trash-toolbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 14px 16px;
+            }
+
+            .trash-actions {
+                width: 100%;
+            }
+
+            .bulk-btn {
+                flex: 1;
             }
 
             .panel-footer {
@@ -1130,76 +1053,94 @@
                         </div>
                     </div>
 
-                    @if ($deletedReports->isEmpty())
-                        <div class="empty">
-                            <div class="empty-icon">
-                                <i class="bi bi-trash"></i>
+                    <form id="formBulkReports" method="POST" action="{{ route('staff.reports.bulk-restore') }}"
+                        onsubmit="return validasiBulk(this, 'Pulihkan laporan dan seluruh riwayat chat yang dipilih?')">
+                        @csrf
+
+                        <div class="trash-toolbar">
+                            <label class="trash-selection">
+                                <input type="checkbox" id="selectAllReports"
+                                    onchange="pilihSemua('selectAllReports', 'report-checkbox', 'restoreReportsBtn', 'deleteReportsBtn')"
+                                    {{ $deletedReports->isEmpty() ? 'disabled' : '' }}>
+                                Pilih semua
+                            </label>
+
+                            <div class="trash-actions">
+                                <button type="button" class="bulk-btn bulk-restore" id="restoreReportsBtn" disabled
+                                    onclick="kirimBulk('formBulkReports', '{{ route('staff.reports.bulk-restore') }}', false)">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    Pulihkan
+                                </button>
+
+                                <button type="button" class="bulk-btn bulk-delete" id="deleteReportsBtn" disabled
+                                    onclick="kirimBulk('formBulkReports', '{{ route('staff.reports.bulk-force-delete') }}', true)">
+                                    <i class="bi bi-trash3"></i>
+                                    Hapus Permanen
+                                </button>
                             </div>
-
-                            <h3>Tidak ada laporan terhapus</h3>
-                            <p>Laporan yang dihapus sementara akan muncul di bagian ini.</p>
                         </div>
-                    @else
-                        <div class="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Kode Laporan</th>
-                                        <th>Kategori</th>
-                                        <th>Deskripsi</th>
-                                        <th>Riwayat Chat</th>
-                                        <th>Waktu Dihapus</th>
-                                        <th>Aksi</th>
-                                    </tr>
-                                </thead>
 
-                                <tbody>
-                                    @foreach ($deletedReports as $report)
+                        @if ($deletedReports->isEmpty())
+                            <div class="empty">
+                                <div class="empty-icon">
+                                    <i class="bi bi-trash"></i>
+                                </div>
+
+                                <h3>Tidak ada laporan terhapus</h3>
+                                <p>Laporan yang dihapus sementara akan muncul di bagian ini.</p>
+                            </div>
+                        @else
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
                                         <tr>
-                                            <td>
-                                                <div class="report-code">
-                                                    <span class="report-icon">
-                                                        <i class="bi bi-file-earmark-text"></i>
-                                                    </span>
-                                                    {{ $report->report_code }}
-                                                </div>
-                                            </td>
-
-                                            <td class="category">{{ $report->category }}</td>
-
-                                            <td>
-                                                {{ \Illuminate\Support\Str::limit($report->description, 45) }}
-                                            </td>
-
-                                            <td>{{ $report->deleted_messages_count }} pesan</td>
-
-                                            <td class="date-cell">
-                                                {{ $report->deleted_at ? $report->deleted_at->timezone('Asia/Jakarta')->format('d M Y, H:i') : '-' }}
-                                            </td>
-
-                                            <td>
-                                                <form action="{{ route('staff.reports.restore', $report->id) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Pulihkan laporan dan seluruh riwayat chat ini?')">
-                                                    @csrf
-
-                                                    <button type="submit" class="action-btn">
-                                                        <i class="bi bi-arrow-counterclockwise"></i>
-                                                        Pulihkan
-                                                    </button>
-                                                </form>
-                                            </td>
+                                            <th class="row-checkbox-cell">Pilih</th>
+                                            <th>Kode Laporan</th>
+                                            <th>Kategori</th>
+                                            <th>Deskripsi</th>
+                                            <th>Riwayat Chat</th>
+                                            <th>Waktu Dihapus</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach ($deletedReports as $report)
+                                            <tr>
+                                                <td>
+                                                    <input class="row-checkbox report-checkbox" type="checkbox"
+                                                        name="selected_ids[]" value="{{ $report->id }}"
+                                                        onchange="perbaruiPilihan('report-checkbox', 'selectAllReports', 'restoreReportsBtn', 'deleteReportsBtn')"
+                                                        aria-label="Pilih laporan {{ $report->report_code }}">
+                                                </td>
+
+                                                <td>
+                                                    <div class="report-code">
+                                                        <span class="report-icon">
+                                                            <i class="bi bi-file-earmark-text"></i>
+                                                        </span>
+                                                        {{ $report->report_code }}
+                                                    </div>
+                                                </td>
+
+                                                <td class="category">{{ $report->category }}</td>
+
+                                                <td>{{ \Illuminate\Support\Str::limit($report->description, 45) }}</td>
+
+                                                <td>{{ $report->deleted_messages_count }} pesan</td>
+
+                                                <td class="date-cell">
+                                                    {{ $report->deleted_at ? $report->deleted_at->timezone('Asia/Jakarta')->format('d M Y, H:i') : '-' }}
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </form>
 
                     <div class="panel-footer">
-                        <span>
-                            {{ $deletedReports->count() }} laporan dalam sampah
-                        </span>
+                        <span>{{ $deletedReports->count() }} laporan dalam sampah</span>
 
                         <span class="footer-secure">
                             <i class="bi bi-shield-lock-fill"></i>
@@ -1223,71 +1164,91 @@
                         </div>
                     </div>
 
-                    @if ($deletedChats->isEmpty())
-                        <div class="empty">
-                            <div class="empty-icon">
-                                <i class="bi bi-chat-left-text"></i>
+                    <form id="formBulkChats" method="POST" action="{{ route('staff.chat.bulk-restore') }}"
+                        onsubmit="return validasiBulk(this, 'Pulihkan seluruh riwayat chat yang dipilih?')">
+                        @csrf
+
+                        <div class="trash-toolbar">
+                            <label class="trash-selection">
+                                <input type="checkbox" id="selectAllChats"
+                                    onchange="pilihSemua('selectAllChats', 'chat-checkbox', 'restoreChatsBtn', 'deleteChatsBtn')"
+                                    {{ $deletedChats->isEmpty() ? 'disabled' : '' }}>
+                                Pilih semua
+                            </label>
+
+                            <div class="trash-actions">
+                                <button type="button" class="bulk-btn bulk-restore" id="restoreChatsBtn" disabled
+                                    onclick="kirimBulk('formBulkChats', '{{ route('staff.chat.bulk-restore') }}', false)">
+                                    <i class="bi bi-arrow-counterclockwise"></i>
+                                    Pulihkan
+                                </button>
+
+                                <button type="button" class="bulk-btn bulk-delete" id="deleteChatsBtn" disabled
+                                    onclick="kirimBulk('formBulkChats', '{{ route('staff.chat.bulk-force-delete') }}', true)">
+                                    <i class="bi bi-trash3"></i>
+                                    Hapus Permanen
+                                </button>
                             </div>
-
-                            <h3>Tidak ada riwayat chat terhapus</h3>
-                            <p>Riwayat chat yang dihapus sementara akan muncul di bagian ini.</p>
                         </div>
-                    @else
-                        <div class="table-wrap">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Kode Laporan</th>
-                                        <th>Kategori</th>
-                                        <th>Jumlah Pesan Terhapus</th>
-                                        <th>Waktu Laporan</th>
-                                        <th>Aksi</th>
-                                    </tr>
-                                </thead>
 
-                                <tbody>
-                                    @foreach ($deletedChats as $report)
+                        @if ($deletedChats->isEmpty())
+                            <div class="empty">
+                                <div class="empty-icon">
+                                    <i class="bi bi-chat-left-text"></i>
+                                </div>
+
+                                <h3>Tidak ada riwayat chat terhapus</h3>
+                                <p>Riwayat chat yang dihapus sementara akan muncul di bagian ini.</p>
+                            </div>
+                        @else
+                            <div class="table-wrap">
+                                <table>
+                                    <thead>
                                         <tr>
-                                            <td>
-                                                <div class="report-code">
-                                                    <span class="report-icon">
-                                                        <i class="bi bi-chat-left-text"></i>
-                                                    </span>
-                                                    {{ $report->report_code }}
-                                                </div>
-                                            </td>
-
-                                            <td class="category">{{ $report->category }}</td>
-
-                                            <td>{{ $report->deleted_messages_count }} pesan</td>
-
-                                            <td class="date-cell">
-                                                {{ $report->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
-                                            </td>
-
-                                            <td>
-                                                <form action="{{ route('staff.chat.restore', $report->id) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Pulihkan seluruh riwayat chat laporan ini?')">
-                                                    @csrf
-
-                                                    <button type="submit" class="action-btn">
-                                                        <i class="bi bi-arrow-counterclockwise"></i>
-                                                        Pulihkan
-                                                    </button>
-                                                </form>
-                                            </td>
+                                            <th class="row-checkbox-cell">Pilih</th>
+                                            <th>Kode Laporan</th>
+                                            <th>Kategori</th>
+                                            <th>Jumlah Pesan Terhapus</th>
+                                            <th>Waktu Laporan</th>
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
+                                    </thead>
+
+                                    <tbody>
+                                        @foreach ($deletedChats as $report)
+                                            <tr>
+                                                <td>
+                                                    <input class="row-checkbox chat-checkbox" type="checkbox"
+                                                        name="selected_ids[]" value="{{ $report->id }}"
+                                                        onchange="perbaruiPilihan('chat-checkbox', 'selectAllChats', 'restoreChatsBtn', 'deleteChatsBtn')"
+                                                        aria-label="Pilih chat {{ $report->report_code }}">
+                                                </td>
+
+                                                <td>
+                                                    <div class="report-code">
+                                                        <span class="report-icon">
+                                                            <i class="bi bi-chat-left-text"></i>
+                                                        </span>
+                                                        {{ $report->report_code }}
+                                                    </div>
+                                                </td>
+
+                                                <td class="category">{{ $report->category }}</td>
+
+                                                <td>{{ $report->deleted_messages_count }} pesan</td>
+
+                                                <td class="date-cell">
+                                                    {{ $report->created_at->timezone('Asia/Jakarta')->format('d M Y, H:i') }}
+                                                </td>
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                    </form>
 
                     <div class="panel-footer">
-                        <span>
-                            {{ $deletedChats->count() }} laporan memiliki chat terhapus
-                        </span>
+                        <span>{{ $deletedChats->count() }} laporan memiliki chat terhapus</span>
 
                         <span class="footer-secure">
                             <i class="bi bi-shield-lock-fill"></i>
@@ -1304,6 +1265,70 @@
     </div>
 
     <script>
+        function perbaruiPilihan(className, selectAllId, restoreId, deleteId) {
+            const checks = [...document.querySelectorAll('.' + className)];
+            const selected = checks.filter(check => check.checked).length;
+
+            const selectAll = document.getElementById(selectAllId);
+            const restoreButton = document.getElementById(restoreId);
+            const deleteButton = document.getElementById(deleteId);
+
+            restoreButton.disabled = selected === 0;
+            deleteButton.disabled = selected === 0;
+
+            selectAll.checked = checks.length > 0 && selected === checks.length;
+            selectAll.indeterminate = selected > 0 && selected < checks.length;
+        }
+
+        function pilihSemua(selectAllId, className, restoreId, deleteId) {
+            const selectAll = document.getElementById(selectAllId);
+
+            document.querySelectorAll('.' + className).forEach(check => {
+                check.checked = selectAll.checked;
+            });
+
+            perbaruiPilihan(className, selectAllId, restoreId, deleteId);
+        }
+
+        function kirimBulk(formId, action, permanent) {
+            const form = document.getElementById(formId);
+            const methodInput = form.querySelector('input[name="_method"]');
+
+            if (permanent) {
+                if (methodInput) {
+                    methodInput.remove();
+                }
+
+                const spoof = document.createElement('input');
+                spoof.type = 'hidden';
+                spoof.name = '_method';
+                spoof.value = 'DELETE';
+
+                form.appendChild(spoof);
+            } else if (methodInput) {
+                methodInput.remove();
+            }
+
+            form.action = action;
+
+            form.dataset.confirmMessage = permanent ?
+                'Data yang dipilih akan dihapus permanen dan tidak dapat dipulihkan. Lanjutkan?' :
+                'Pulihkan seluruh data yang dipilih?';
+
+            form.requestSubmit();
+        }
+
+        function validasiBulk(form, defaultMessage) {
+            const selected = form.querySelectorAll('input[name="selected_ids[]"]:checked');
+
+            if (selected.length === 0) {
+                alert('Pilih minimal satu data terlebih dahulu.');
+                return false;
+            }
+
+            return confirm(form.dataset.confirmMessage || defaultMessage);
+        }
+
         const themeToggle = document.getElementById('themeToggle');
         const themeIcon = document.getElementById('themeIcon');
         const themeLabel = document.getElementById('themeLabel');

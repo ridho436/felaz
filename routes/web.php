@@ -50,6 +50,18 @@ Route::middleware('staff.auth')->group(function () {
     Route::post('/admin/logout', [StaffAuthController::class, 'logout'])
         ->name('staff.logout');
 
+    Route::post('/admin/sampah/laporan/pulihkan', [StaffDashboardController::class, 'bulkRestore'])
+        ->name('staff.reports.bulk-restore');
+
+    Route::delete('/admin/sampah/laporan/permanen', [StaffDashboardController::class, 'bulkForceDelete'])
+        ->name('staff.reports.bulk-force-delete');
+
+    Route::post('/admin/sampah/chat/pulihkan', [StaffDashboardController::class, 'bulkRestoreChat'])
+        ->name('staff.chat.bulk-restore');
+
+    Route::delete('/admin/sampah/chat/permanen', [StaffDashboardController::class, 'bulkForceDeleteChat'])
+        ->name('staff.chat.bulk-force-delete');
+
     Route::get('/admin/dashboard', [StaffDashboardController::class, 'index'])
         ->name('staff.dashboard');
 
